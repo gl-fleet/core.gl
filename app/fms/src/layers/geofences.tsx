@@ -1,5 +1,5 @@
 import { React } from 'uweb'
-import { Delay, AsyncWait, Safe, dateFormat, } from 'utils/web'
+import { Safe, KeyValue, } from 'utils/web'
 import { maptalks } from 'uweb/maptalks'
 
 import { createGlobalStyle } from 'styled-components'
@@ -214,18 +214,22 @@ class DrawShape {
 
         }
 
-        if (latest && this.updatedAt !== "") this.cfg.core_data.pull('get-shapes', { updatedAt: this.updatedAt }, (err, data) => {
+        if (KeyValue('Geofences') === 'true') {
 
-            if (err) this.cfg.messageApi.warning(err.response && err.response.data ? err.response.data : err.message)
-            else fill(data)
+            if (latest && this.updatedAt !== "") this.cfg.core_data.pull('get-shapes', { updatedAt: this.updatedAt }, (err, data) => {
 
-        })
-        else this.cfg.core_data.pull('get-shapes', {}, (err, data) => {
+                if (err) this.cfg.messageApi.warning(err.response && err.response.data ? err.response.data : err.message)
+                else fill(data)
 
-            if (err) this.cfg.messageApi.warning(err.response && err.response.data ? err.response.data : err.message)
-            else fill(data)
+            })
+            else this.cfg.core_data.pull('get-shapes', {}, (err, data) => {
 
-        })
+                if (err) this.cfg.messageApi.warning(err.response && err.response.data ? err.response.data : err.message)
+                else fill(data)
+
+            })
+
+        }
 
     }
 

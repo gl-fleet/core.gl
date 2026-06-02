@@ -6,6 +6,7 @@ import { Enums } from './enums'
 
 import { Locations } from './locations'
 import { Coverages } from './coverages'
+import { Points } from './points'
 // import { Activities } from './activities'
 
 const { name, version, mode, db_name, db_user, db_pass } = decodeENV()
@@ -53,24 +54,15 @@ const cf = {
 Safe(async () => {
 
     await cf.sequelize.authenticate()
+    await cf.sequelize.query(`CREATE EXTENSION IF NOT EXISTS postgis`)
 
     const enums = new Enums(cf)
 
     /** Enabling them in non-prod will make data duplication !!! **/
     const locations = new Locations(cf, mode !== 'development')
-    const coverages = new Coverages(cf, mode !== 'development')
+    // const coverages = new Coverages(cf, mode !== 'development')
+    const points = new Points(cf, mode === 'development')
     // const activities = new Activities(cf, mode === 'development')
-
-    /* Following tables are generated from events and chunks */
-
-    const gps_current = {}
-    const gps_history = {}
-    const gps_activity = {} /** This requires JOB **/
-
-    // const coverages = {}
-    const shapes = {}
-    const states = {}
-    const files = {}
 
     await cf.sequelize.sync({ force: false, alter: true })
 

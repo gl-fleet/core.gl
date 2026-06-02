@@ -24,6 +24,26 @@ const cfg: iArgs = {
 
 }
 
+const defs = [
+
+    { key: '3D', value: 'yes' },
+    { key: 'Elevation', value: '1500' },
+    { key: 'mode', value: 'true' },
+    { key: 'Base tile', value: 'true' },
+    { key: 'Geofences', value: 'true' },
+    { key: 'Last View', value: 'false' },
+
+].map(({ key, value }) => {
+
+    const got = KeyValue(key)
+
+    if (got === '') KeyValue(key, value)
+    else if (got === 'NaN') KeyValue(key, value)
+    else if (got === undefined) KeyValue(key, value)
+    else if (got === null) KeyValue(key, value)
+
+})
+
 Render((args: any) => {
 
     React.useMemo(() => {

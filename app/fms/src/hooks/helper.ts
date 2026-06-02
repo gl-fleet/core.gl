@@ -192,23 +192,35 @@ export const findBoundaryPoints = (data: csvItems[]) => {
         label: row[0],
         x: row[1],
         y: row[2],
+        z: row[3]
     }))
 
     return {
         minX: points.reduce((a, b) => b.x < a.x ? b : a),
         maxX: points.reduce((a, b) => b.x > a.x ? b : a),
         minY: points.reduce((a, b) => b.y < a.y ? b : a),
-        maxY: points.reduce((a, b) => b.y > a.y ? b : a)
+        maxY: points.reduce((a, b) => b.y > a.y ? b : a),
+        minZ: points.reduce((a, b) => b.z < a.z ? b : a),
+        maxZ: points.reduce((a, b) => b.z > a.z ? b : a)
     }
 }
 
-export const expandBoundingBox = (data: csvItems[], n: number) => {
-    const { minX, maxX, minY, maxY } = findBoundaryPoints(data)
+export const expandBoundingBox = (data: csvItems[], n: number): [number, number, number][] => {
 
-    return {
-        bottomLeft: { x: minX.x - n, y: minY.y - n },
-        bottomRight: { x: maxX.x + n, y: minY.y - n },
-        topRight: { x: maxX.x + n, y: maxY.y + n },
-        topLeft: { x: minX.x - n, y: maxY.y + n }
-    }
+    const { minX, maxX, minY, maxY, minZ, maxZ } = findBoundaryPoints(data)
+
+    const x0 = minX.x - n, x1 = maxX.x + n, xm = (minX.x + maxX.x) / 2
+    const y0 = minY.y - n, y1 = maxY.y + n, ym = (minY.y + maxY.y) / 2
+    const z0 = minZ.z, z1 = maxZ.z
+
+    return [
+        [x0, y0, z0],  // bottom-left
+        [xm, y0, z0],  // bottom-mid
+        [x1, y0, z0],  // bottom-right
+        [x1, ym, z0],  // right-mid
+        [x1, y1, z1],  // top-right
+        [xm, y1, z1],  // top-mid
+        [x0, y1, z1],  // top-left
+        [x0, ym, z1],  // left-mid
+    ]
 }

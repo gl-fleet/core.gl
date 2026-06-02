@@ -38,25 +38,39 @@ export class LineString {
 
             let is_3D_enabled = KeyValue('3D') === 'yes'
             let is_3D_diff = Number(KeyValue('Elevation'))
+            const [nm, lt] = KeyValue('Zone').split(',')
 
             for (const n of rows) {
 
                 const { Coords, EntityHandle } = n
                 const color = stringToColour(EntityHandle)
-                const points = [], fpoints = []
 
                 const material = new THREE.LineBasicMaterial({ color: color, linewidth: 2, linecap: 'round', linejoin: 'round' })
 
                 if (this.Maptalks) {
 
+                    const llPoints: { lng: number, lat: number, alt: number }[] = []
                     for (const x of Coords) if (is(x)) {
-                        const ll = UTM.convertUtmToLatLng(x[0], x[1], "48", "T")
-                        const arg: any = { x: Number(ll.lng), y: Number(ll.lat), z: 0 }
-                        const f = this.Maptalks.threeLayer.coordinateToVector3(arg, 0)
-                        fpoints.push(new THREE.Vector3(f.x, f.y, is_3D_enabled ? this.altitude(x[2] - is_3D_diff) : 0))
+                        const ll = UTM.convertUtmToLatLng(x[0], x[1], nm, lt)
+                        const alt = is_3D_enabled ? this.altitude(x[2] - is_3D_diff) : 0
+                        llPoints.push({ lng: Number(ll.lng), lat: Number(ll.lat), alt })
                     }
+
+                    if (llPoints.length < 2) return
+
+                    // anchor at the first point — geometry will be relative to this
+                    const args: any = { x: llPoints[0].lng, y: llPoints[0].lat, z: 0 }
+                    const anchor = this.Maptalks?.threeLayer.coordinateToVector3(args, 0)
+
+                    const fpoints = llPoints.map(p => {
+                        const args: any = { x: p.lng, y: p.lat, z: 0 }
+                        const w: any = this.Maptalks?.threeLayer.coordinateToVector3(args, 0)
+                        return new THREE.Vector3(w.x - anchor.x, w.y - anchor.y, p.alt)
+                    })
+
                     const fgeometry = new THREE.BufferGeometry().setFromPoints(fpoints)
                     const fline = new THREE.Line(fgeometry, material)
+                    fline.position.copy(anchor)   // world offset lives on the transform, not the vertices
                     fline.computeLineDistances()
                     group.add(fline)
 

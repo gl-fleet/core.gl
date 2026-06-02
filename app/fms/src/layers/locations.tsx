@@ -1,11 +1,8 @@
-import { React, Row, Col } from 'uweb'
-import { AsyncWait, Safe, KeyValue, Win } from 'utils/web'
 import { THREE } from 'uweb/three'
-import moment from 'moment'
+import { React, Row, Col } from 'uweb'
+import { AsyncWait, Safe, KeyValue, Win, moment } from 'utils/web'
 
 import { exportCSVFile, createPane, ListWithRemove } from '../hooks/utils'
-import { Shots } from './render/shots'
-import { Digs } from './render/dig'
 
 const { useEffect, useState, useRef } = React
 
@@ -81,8 +78,8 @@ export default (cfg: iArgs) => {
     useEffect(() => {
 
         let emit: any = null
-        const shots = new Shots(cfg)
-        const digs = new Digs(cfg)
+        // const shots = new Shots(cfg)
+        // const digs = new Digs(cfg)
         let list: ListWithRemove | any = null
 
         cfg.event.on('tool.3D.enable', (is3D) => { console.log(`3D status change: ${is3D}`) })
@@ -125,8 +122,8 @@ export default (cfg: iArgs) => {
 
                 if (k === 'close') {
 
-                    digs.remove_all()
-                    shots.remove_all()
+                    // digs.remove_all()
+                    // shots.remove_all()
                     emit = null
                     if (group.current) remMesh(group.current)
 
@@ -161,17 +158,45 @@ export default (cfg: iArgs) => {
                             const [_type, _name, _value] = v.value
                             const key = `${_value.dst}:${_value.name}`
 
-                            _value.type === 'dxf-geojson' && digs.render_plan(key, _value.name, _value.dst)
-                            _value.type === 'csv-geojson' && shots.render_all(key, _value.name, _value.dst)
+                            // _value.type === 'dxf-geojson' && digs.render_plan(key, _value.name, _value.dst)
+                            // _value.type === 'csv-geojson' && shots.render_all(key, _value.name, _value.dst)
 
-                            list?.addItem(key, () => {
+                            const explore: iExplorer = {
+                                name: `${_value.name}`,
+                                queries: [
+                                    {
+                                        title: 'Plan',
+                                        channel: 'core_data',
+                                        path: 'get-chunks-merged',
+                                        view: _value.type,
+                                        query: { dst: _value.dst, name: _value.name },
+                                        hide: [],
+                                        update: {},
+                                        pane: {},
+                                    },
+                                    {
+                                        title: 'Actual',
+                                        channel: 'core_data',
+                                        path: 'get-events-shot-actual',
+                                        view: _value.type,
+                                        query: { src: _value.dst, type: 'shot-actual', name: _value.name },
+                                        hide: [],
+                                        update: {},
+                                        pane: {},
+                                    }
+                                ],
+                            }
+
+                            cfg.event.emit('explorer', explore)
+
+                            /* list?.addItem(key, () => {
                                 console.log(`${key} is remove !!! `)
-                                _value.type === 'dxf-geojson' && digs.remove(key)
-                                _value.type === 'csv-geojson' && shots.remove(key)
+                                // _value.type === 'dxf-geojson' && digs.remove(key)
+                                // _value.type === 'csv-geojson' && shots.remove(key)
                             }, () => {
                                 console.log(`${key} is report !!! `)
-                                _value.type === 'csv-geojson' && shots.report(key)
-                            })
+                                // _value.type === 'csv-geojson' && shots.report(key)
+                            }) */
 
                         }
 
@@ -217,7 +242,7 @@ export default (cfg: iArgs) => {
                                 const coordinate: any = [Number(xlng), Number(ylat)]
                                 const [scr, dir, dis] = _[6].split(',')
                                 const dist = dis === '-' ? '-' : Number(dis)
-                                const h = elevation - (is_3D_diff)
+                                const h = elevation - (is_3D_diff) + 1
 
                                 const colorPoint = `rgb(${arg.Point.r}, ${arg.Point.g}, ${arg.Point.b})`
                                 const colorDesign = `rgb(${arg.Design.r}, ${arg.Design.g}, ${arg.Design.b})`
@@ -245,11 +270,11 @@ export default (cfg: iArgs) => {
                             }
 
                             console.log('CSV', items)
+                            console.log('POINTS', points)
 
                             group.current = cfg.MapView?.threeLayer.toPoints(points, {}, goldenMaterial())
                             addMesh(group.current)
 
-                            // setTimeout(() => { btn.disabled = false; btn.title = 'Load'; csv.disabled = false; }, 0)
                             emit && emit('btn', { name: 'Load', title: 'Load', disabled: false })
                             emit && emit('btn', { name: 'CSV', title: 'CSV', disabled: false })
 
@@ -273,7 +298,6 @@ export default (cfg: iArgs) => {
                     const [_g, _g1, _g2, _gps, _gsm, _rtcm, _val] = parsed.data.split('|')
                     const g = _g.split(',')
                     const gps = [Number(g[0]), Number(g[1]), 0]
-                    // obj[sp[2]] = gps
                     options[ki] = ['location', sp[2], gps]
 
                 }

@@ -1,7 +1,7 @@
 import { React, Row, Col, notification, message } from 'uweb'
 import styled, { createGlobalStyle } from 'styled-components'
 import { LoadRequiredFiles } from 'uweb/utils'
-import { Safe } from 'utils/web'
+import { Safe, Delay } from 'utils/web'
 
 import { mapHook } from './hooks/map'
 
@@ -10,10 +10,10 @@ import LayoutFooter from './layouts/footer'
 
 import ViewCube from './components/viewcube'
 
+import { ExploreManager } from './explorer'
 import { AreaTool } from './tools/area'
 import { DistanceTool } from './tools/distance'
 
-import LayerControllers from './layers/controllers'
 import LayerVehicles from './layers/vehicles'
 import LayerLocations from './layers/locations'
 import LayerGeofences from './layers/geofences'
@@ -29,6 +29,7 @@ const GlobalStyle = createGlobalStyle`
         -moz-user-select: none; /* Firefox */
         -ms-user-select: none; /* Internet Explorer/Edge */
         user-select: none; /* Non-prefixed version, currently supported by Chrome and Opera */
+        overflow: hidden;
     }
 
     .ant-notification-notice-description {
@@ -85,7 +86,7 @@ const GlobalStyle = createGlobalStyle`
     * { scrollbar-width: thin; scrollbar-color: #2a2d35 transparent; }
 
 `
-const Pane = styled.div`
+const Panes = styled.div`
     position: fixed;
     right: 8;
     top: 32;
@@ -93,8 +94,23 @@ const Pane = styled.div`
     > div {
         position: relative;
         margin-top: 8;
+        .tp-fldv_b {
+            background: ${({ dark = true }) => dark ? '#373738' : '#cdcecf'} !important;
+            height: 18px;
+        }
+        .tp-fldv_c {
+            padding-left: 0px;
+            border-left: 4px solid ${({ dark = true }) => dark ? '#373738' : '#cdcecf'} !important;
+        }
+        .tp-fldv_t {
+            line-height: 1;
+            font-size: 10px;
+        }
         .tp-rotv_c {
             padding-bottom: 0px !important;
+            > div {
+                border-bottom: 1px solid ${({ dark = true }) => dark ? '#000' : '#fff'};
+            }
         }
         > div > .tp-lblv {
             margin: 0px !important;
@@ -124,6 +140,8 @@ export default (cfg: iArgs) => {
     const [loaded, setLoaded] = useState(1)
     const props: any = useRef({})
 
+    cfg = { ...cfg, ...props.current }
+
     useEffect(() => {
 
         props.current.notifApi = notifApi
@@ -134,18 +152,36 @@ export default (cfg: iArgs) => {
             props.current.MapView = Maptalks
             LoadRequiredFiles(() => setLoaded((v) => v - 1))
 
-            Safe(() => {
+            const debug = false
+            const scene = Maptalks.threeLayer.getScene()
+            const originalAdd = scene.add
+            const originalRemove = scene.remove
 
-                new DistanceTool(Maptalks, cfg, messageApi)
-                new AreaTool(Maptalks, cfg, messageApi)
+            scene.add = function (...objects: any[]) {
+                objects.forEach(obj => { debug && console.log('Added:', obj) })
+                return originalAdd.apply(this, objects)
+            }
 
-            }, 'Setup_Tools')
+            scene.remove = function (...objects: any[]) {
+                objects.forEach(obj => { debug && console.log('Removed:', obj) })
+                return originalRemove.apply(this, objects)
+            }
 
         }
 
     }, [isMapReady])
 
-    cfg = { ...cfg, ...props.current }
+    useEffect(() => {
+
+        loaded === 0 && Delay(() => {
+
+            new DistanceTool(Maptalks, cfg, messageApi)
+            new AreaTool(Maptalks, cfg, messageApi)
+            new ExploreManager(Maptalks, cfg, messageApi)
+
+        })
+
+    }, [loaded])
 
     return <Row id="main" style={{ height: '100%' }}>
 
@@ -153,12 +189,11 @@ export default (cfg: iArgs) => {
 
         {loaded === 0 && <LayoutHeader {...cfg} />}
         <Col id='render_0' span={24} style={{ height: '100%' }} />
-        <Pane id="pane" />
+        <Panes id="pane" dark={cfg.isDarkMode} />
         {loaded === 0 && <ViewCube {...cfg} />}
         {loaded === 0 && <LayoutFooter {...cfg} />}
 
         <Layers>
-            {loaded === 0 && <LayerControllers {...cfg} />}
             {loaded === 0 && <LayerVehicles {...cfg} />}
             {loaded === 0 && <LayerLocations {...cfg} />}
             {loaded === 0 && <LayerGeofences {...cfg} />}

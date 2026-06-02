@@ -12,7 +12,6 @@ export default (cfg: iArgs) => {
 
     useEffect(() => {
         cfg.event.on('report', ({ name, data }: any) => {
-            console.log(name, data)
             setData(data)
             setOpen(true)
         })
@@ -24,23 +23,20 @@ export default (cfg: iArgs) => {
         if (action === 'generate_csv') actionsRef.current.downloadCSV()
     }
 
+    console.log(data)
+
     return (
         <Modal
             open={open}
             onCancel={() => setOpen(false)}
             width="min(900px, 95vw)"
             footer={null}
-            style={{ top: 40 }}
+            centered
             styles={{
-                body: { background: '#0d1017', padding: '20px 24px', maxHeight: '85vh', overflowY: 'auto' },
+                body: { background: '#0d1017', padding: '20px 24px', maxHeight: '85vh', overflowY: 'auto', borderRadius: 12 },
                 content: { padding: 0 }
             }}
-            closeIcon={
-                <span style={{
-                    fontSize: 12, color: '#666', fontWeight: 700,
-                    lineHeight: 1, fontFamily: 'monospace',
-                }}>✕</span>
-            }
+            closeIcon={null}
         >
             <DrillReport
                 data={data.status}

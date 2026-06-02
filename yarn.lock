@@ -6953,6 +6953,11 @@ tar@^6.0.2, tar@^6.1.11, tar@^6.1.2:
     mkdirp "^1.0.3"
     yallist "^4.0.0"
 
+three-mesh-bvh@^0.7.6:
+  version "0.7.8"
+  resolved "https://registry.yarnpkg.com/three-mesh-bvh/-/three-mesh-bvh-0.7.8.tgz#83156e4d3945734db076de1c94809331481b3fdd"
+  integrity sha512-BGEZTOIC14U0XIRw3tO4jY7IjP7n7v24nv9JXS1CyeVRWOCkcOMhRnmENUjuV39gktAw4Ofhr0OvIAiTspQrrw==
+
 three@^0.155.0:
   version "0.155.0"
   resolved "https://registry.yarnpkg.com/three/-/three-0.155.0.tgz#cca9b8ad817830c8b4fdd8f0d9a12a2e413a2672"
@@ -7276,9 +7281,9 @@ uuid@^9.0.0:
   resolved "https://registry.yarnpkg.com/uuid/-/uuid-9.0.1.tgz#e188d4c8853cc722220392c424cd637f32293f30"
   integrity sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==
 
-uweb@upacks/uweb#1.3.4:
-  version "0.0.68"
-  resolved "https://codeload.github.com/upacks/uweb/tar.gz/1a0e250148726e43c5ca41c0937b1e8c37404624"
+uweb@upacks/uweb#1.3.5:
+  version "0.0.69"
+  resolved "https://codeload.github.com/upacks/uweb/tar.gz/3b947b54dcd66c8455f5e614e914cdae837caf96"
   dependencies:
     "@ant-design/icons" "^5.2.5"
     "@turf/bearing" "^6.5.0"

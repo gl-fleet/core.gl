@@ -1,7 +1,7 @@
 import { THREE } from 'uweb/three'
 import { log, KeyValue } from 'utils/web'
-import { Coordinate } from 'uweb/utils'
-import { CSV_GeoJson_Parser, expandBoundingBox } from '../../hooks/helper'
+import { Coordinate, UTM } from 'uweb/utils'
+import { CSV_GeoJson_Parser, expandBoundingBox } from '../hooks/helper'
 
 const createTextLabel = (text: string, color = '#444', size = 1) => {
     const canvas = document.createElement('canvas');
@@ -16,7 +16,7 @@ const createTextLabel = (text: string, color = '#444', size = 1) => {
 
     // 2. Том фонтоор тод зурах (Чанарыг хадгалахын тулд)
     context.fillStyle = color;
-    context.font = 'Bold 80px Arial'; // 10px биш, том зураад дараа нь масштабаар багасгана
+    context.font = 'Bold 40px Arial'; // 10px биш, том зураад дараа нь масштабаар багасгана
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillText(text, canvas.width / 2, canvas.height / 2);
@@ -53,56 +53,51 @@ const LAYER_PRESETS: any = {
     'Ус': '#0284c7',
 }
 
-export class Shots {
+export const pointMaterial = (from: string, to: string, size: number = 4) => {
+
+    const canvas = document.createElement('canvas')
+    const texSize = 16
+    canvas.width = texSize
+    canvas.height = texSize
+
+    const ctx: any = canvas.getContext('2d')
+    const half = texSize / 2
+
+    const gradient = ctx.createRadialGradient(half, half, 0, half, half, half)
+    gradient.addColorStop(0, 'rgba(255,255,255,1)')  // bright glow center
+    gradient.addColorStop(0.005, from)                 // body kicks in
+    gradient.addColorStop(0.4, from)                   // body held
+    gradient.addColorStop(1, to)                       // fades to edge
+
+    ctx.fillStyle = gradient
+    ctx.arc(half, half, half, 0, Math.PI * 2)
+    ctx.fill()
+
+    const texture = new THREE.Texture(canvas)
+    texture.needsUpdate = true
+
+    return new THREE.PointsMaterial({
+        sizeAttenuation: false,
+        size,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthTest: true,
+        depthWrite: false,
+        map: texture,
+    })
+
+}
+
+export class ViewAsShots {
 
     cfg: iArgs
-    Maptalks
     obj: any = {}
+    Maptalks
 
     constructor(cfg: iArgs) {
         this.cfg = cfg
         this.Maptalks = cfg.MapView
     }
-
-    get_plan = (name = '', dst = '') => new Promise<[csvItems[], {}]>((res) => {
-
-        this.cfg.core_data.poll('get-chunks-merged', { name, dst }, (e: any, data: any = {}) => {
-
-            console.log(`[render_plan]`, e, data)
-
-            if (e) { res([[], {}]) } else {
-
-                const shots = CSV_GeoJson_Parser(data)
-                const box = expandBoundingBox(shots, 1)
-                res([shots, box])
-
-            }
-
-        })
-
-    })
-
-    get_actual = (name = '', dst = '') => new Promise<any>((res) => {
-
-        this.cfg.core_data.poll('get-events-shot-actual', { src: dst, type: 'shot-actual', name: name }, (e: any, data: any = []) => {
-
-            console.log(`[render_actual]`, e, data)
-
-            if (e) { res({}) } else {
-
-                const acts: any = {}
-                for (const x of data) {
-                    const shot = JSON.parse(x.data)
-                    acts[shot.holeId] = shot
-                }
-
-                res(acts)
-
-            }
-
-        })
-
-    })
 
     remove = (key: string) => {
 
@@ -124,21 +119,22 @@ export class Shots {
         for (const x in this.obj) this.remove(x)
     }
 
-    render_all = async (key = '', name = '', dst = '') => {
+    render_all = async (key = '', { plan, actual }: any) => {
 
         if (this.obj.hasOwnProperty(key)) this.remove(key)
 
+        console.log(actual)
+
         const status: any = {
             key,
-            name,
+            name: key,
             total: 0,
             drilled: 0,
             drilled_shots: [],
         }
 
         const group = new THREE.Group()
-        const [shots, box] = await this.get_plan(name, dst)
-        const actuals = await this.get_actual(name, dst)
+
         let is_3D_enabled = KeyValue('3D') === 'yes'
         let is_3D_diff = Number(KeyValue('Elevation'))
         this.obj[key] = group
@@ -186,10 +182,15 @@ export class Shots {
 
         }
 
-        shots.forEach(([n, x, y, z, h]: csvItems) => {
+        const [nm, lt] = KeyValue('Zone').split(',')
 
-            let data = null
-            const [aU, aL, oU, oL]: any = Coordinate(x, y, z - (h / 2))
+        plan.forEach(([n, x, y, z, h]: csvItems) => {
+
+            const { lat, lng } = UTM.convertUtmToLatLng(x, y, `${nm}`, `${lt}`)
+            const elev = z - (h / 2)
+            const aU = [x, y, elev]
+            const oL = { x: lng, y: lat, z: elev }
+
             const alt = is_3D_enabled ? altitude(z - is_3D_diff) : 0
             const ralt = is_3D_enabled ? altitude(z - is_3D_diff + 1) : 0
             const cfg: any = { x: oL.x, y: oL.y, z: 0 }
@@ -197,9 +198,9 @@ export class Shots {
 
             status.total++
 
-            if (actuals[n]) {
+            if (actual[n]) {
 
-                data = actuals[n]
+                const data = actual[n]
                 const { netDrillMs, totalPausedMs, finalDepth, entries } = data
                 const sorted = entries.sort((a: any, b: any) => b.depth - a.depth)
                 const filtered = sorted.filter(({ type }: any) => type === 'layer')
@@ -226,7 +227,8 @@ export class Shots {
 
         })
 
-        this.obj[`report-${key}`] = { name: key, data: { status, shots } }
+        this.obj[`report-${key}`] = { name: key, data: { status, shots: plan } }
+        console.log(`report-${key}`)
         this.Maptalks?.threeLayer.addMesh(group)
 
     }
@@ -234,6 +236,50 @@ export class Shots {
     report = (key: string) => {
 
         this.cfg.event.emit('report', this.obj[`report-${key}`])
+
+    }
+
+
+    addWithFilter = (key: string, ref = 'UTM', res: any[]) => {
+
+        const obj: any = {}
+
+        for (const x of res) {
+
+            const { qr, rows } = x
+
+            if (qr.path === 'get-chunks-merged') {
+
+                obj['plan'] = CSV_GeoJson_Parser(rows)
+
+            }
+
+            if (qr.path === 'get-events-shot-actual') {
+
+                const acts: any = {}
+                for (const x of rows) {
+                    const shot = JSON.parse(x.data)
+                    acts[shot.holeId] = shot
+                }
+
+                obj['actual'] = acts
+
+            }
+
+        }
+
+        this.render_all(key, obj)
+
+    }
+
+    removeStartsWith = (key: string) => {
+
+        if (this.obj) for (const x in this.obj) if (x.indexOf(key) === 0) {
+
+            this.cfg.MapView?.threeLayer.removeMesh(this.obj[x])
+            delete this.obj[x]
+
+        }
 
     }
 

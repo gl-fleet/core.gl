@@ -46,6 +46,24 @@ declare global {
         any /* */,
     ]
 
+    // Explorer array type
+    interface iQuery {
+        title?: string
+        channel?: string
+        path?: string
+        view?: 'ViewAsPoints' | 'ViewAsSurface' | 'csv-geojson' | 'dxf-geojson',
+        query: any
+        update: any
+        hide?: any
+        disabled?: any
+        pane: any
+    }
+
+    interface iExplorer {
+        name: string,
+        queries: iQuery[],
+    }
+
 }
 
 export { }

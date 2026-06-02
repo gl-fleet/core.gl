@@ -1,6 +1,10 @@
 import { React, Typography } from 'uweb'
+import { THREE } from 'uweb/three'
+import { Coordinate, UTM } from 'uweb/utils'
 import { MapView, maptalks } from 'uweb/maptalks'
 import { CloseCircleOutlined } from '@ant-design/icons'
+import { log, KeyValue, Safe } from 'utils/web'
+import moment from 'moment'
 const { Paragraph } = Typography
 
 export class AreaTool {
@@ -21,10 +25,10 @@ export class AreaTool {
 
         const close = () => {
             if (this.tool.isEnabled()) {
-                // message.open({ key: als, type: 'loading', content: 'Clearing ...', duration: 0.5 })
                 message.destroy(als)
                 this.tool.clear()
                 this.tool.disable()
+                event.emit('map:edit', false)
             }
         }
 
@@ -43,6 +47,7 @@ export class AreaTool {
             })
 
             this.tool.enable()
+            event.emit('map:edit', true)
 
         })
 
@@ -83,7 +88,7 @@ export class AreaTool {
                     'symbol': {
                         'markerType': 'square',
                         'markerFill': '#000',
-                        'markerFillOpacity': 0.9,
+                        'markerFillOpacity': 0.5,
                         'markerLineColor': '#b4b3b3'
                     }
                 }
@@ -106,7 +111,74 @@ export class AreaTool {
 
         }).addTo(this.Maptalks.map).disable()
 
-        this.tool.on('drawend', (param: any) => { })
+        this.tool.on('drawend', (param: any) => {
+
+            Safe(() => {
+
+                const zone = KeyValue('Zone')
+                const is_3D_diff = Number(KeyValue('Elevation'))
+                const { geometry: { coordinates } } = param.geometry.toGeoJSON()
+                const area = param.geometry.getArea()
+                const df = `YYYY-MM-DD HH:mm`
+                const fromDate = moment().add(-(24 * 7), 'hours').format(df)
+                const toDate = moment().format(df)
+                const polygon = coordinates[0].map(([x, y]: any) => {
+                    const { Easting, Northing } = UTM.convertLatLngToUtm(y, x, 2)
+                    return [Easting, Northing, 0]
+                })
+
+                const viewOptions = [
+                    {
+                        id: 0,
+                        name: 'Points',
+                        channel: 'core_collect',
+                        path: 'find-points',
+                        view: 'ViewAsPoints',
+                    },
+                    {
+                        id: 1,
+                        name: 'Surface',
+                        channel: 'core_collect',
+                        path: 'surface-points',
+                        view: 'ViewAsSurface',
+                    },
+                    {
+                        id: 2,
+                        name: 'Mesh',
+                        channel: 'core_collect',
+                        path: 'mesh-points',
+                        view: 'ViewAsMesh',
+                    },
+                ]
+
+                const explore: iExplorer = {
+                    name: `Area ${area.toFixed(0)}m²`,
+                    queries: [
+                        {
+                            query: {
+                                Type: 'status',
+                                Prefix: '',
+                                Polygon: polygon,
+                                Elevation: { x: is_3D_diff - 20, y: is_3D_diff + 5 },
+                                Start: fromDate,
+                                End: toDate,
+                            },
+                            update: {},
+                            hide: ['Type', 'Prefix', 'Polygon'],
+                            pane: {
+                                RTK: true,
+                                Vehicles: '*',
+                                View: viewOptions[0], _View: viewOptions,
+                            },
+                        }
+                    ],
+                }
+
+                this.cfg.event.emit('explorer', explore)
+
+            }, `[AREA.TOOL]`)
+
+        })
 
     }
 

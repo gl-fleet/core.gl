@@ -218,7 +218,7 @@ export default (cfg: iArgs) => {
                         ]}
                     />
                     <Upload {...props} style={{ width: '100%', display: 'block' }}>
-                        <Button style={{ display: 'block', width: '100%' }} icon={<UploadOutlined />}>Click to Upload</Button>
+                        <Button disabled={type === ''} style={{ display: 'block', width: '100%' }} icon={<UploadOutlined />}> Upload</Button>
                     </Upload>
                 </Space.Compact>
             </Col>

@@ -25,6 +25,7 @@ export class DistanceTool {
                 message.destroy(als)
                 this.tool.clear()
                 this.tool.disable()
+                event.emit('map:edit', false)
             }
         }
 
@@ -42,6 +43,7 @@ export class DistanceTool {
             })
 
             this.tool.enable()
+            event.emit('map:edit', true)
 
         })
 

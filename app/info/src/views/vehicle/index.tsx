@@ -25,18 +25,16 @@ export default (cfg: iArgs) => {
         const key = `${proj}.${type}.${name}`
 
         const types = {
-            'free': 'http://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-            'topo': 'https://api.maptiler.com/maps/topo-v2/{z}/{x}/{y}.png?key=l4hWJmvvmISSL7tpiPUZ',
-            'satellite': 'https://api.maptiler.com/maps/satellite/256/{z}/{x}/{y}.jpg?key=l4hWJmvvmISSL7tpiPUZ',
-            'openstreet': 'https://api.maptiler.com/maps/openstreetmap/{z}/{x}/{y}.jpg?key=l4hWJmvvmISSL7tpiPUZ',
+            'light': 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+            'dark': 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+            'voyager': 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
         }
 
         const map = new MapView({
             containerId: 'render_vhc',
-            zoom: 19,
+            zoom: 19.5,
             devicePixelRatio: 1,
-            isDarkMode: cfg.isDarkMode,
-            urlTemplate: types.free,
+            urlTemplate: cfg.isDarkMode ? types.dark : types.light,
             stats: null,
         })
 

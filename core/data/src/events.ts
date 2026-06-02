@@ -45,13 +45,32 @@ export class Event {
                 { unique: false, name: 'Destination_index', using: 'BTREE', fields: ['dst'] },
                 { unique: false, name: 'CreatedAt_index', using: 'BTREE', fields: ['createdAt'] },
                 { unique: false, name: 'UpdatedAt_index', using: 'BTREE', fields: ['updatedAt'] },
-                // Not tested but it needs { unique: false, name: 'idx_events_src_updatedat_id', using: 'BTREE', fields: ['src', 'updatedAt', 'id'] },
             ]
         })
 
     }
 
     table_serve = () => {
+
+        this.local.on(`get-${this.name}-all`, async (req: any) => {
+
+            const key = `GET:ALL:${ushort()}`
+
+            try {
+
+                ulog(key, 'req', `Collect pulling`, `cloud`, `db`)
+                const rows = await this.getAll(req.query)
+                ulog(key, 'then', `Found ${rows?.length} items`, `db`, `cloud`)
+                return rows
+
+            } catch (err: any) {
+
+                ulog(key, 'catch', err.message, 'cloud', 'vehicle')
+                return []
+
+            }
+
+        })
 
         this.local.on(`get-${this.name}-status`, async (req: any) => {
 
@@ -73,16 +92,14 @@ export class Event {
 
         })
 
-
         this.local.on(`get-${this.name}-shot-actual`, async (req: any) => {
 
             const { src, type, name } = req.query
 
             const where: any = {}
-            if (src) where['src'] = src
+            if (src) where['src'] = { [Op.in]: src.split(',') }
             if (type) where['type'] = type
 
-            /** Need lot more work on this **/
             const items = await this.collection.findAll({
                 where: {
                     ...where,
@@ -100,28 +117,37 @@ export class Event {
     }
 
     /*** *** *** @___Table_Queries___ *** *** ***/
+    /**
+     * Explain: When saving replicated data we update createAt with Now()
+     * So you can assume the updatedAt as time where source ( or slave ) written time
+     */
 
-    getStatus = async ({ id = '', createdAt = '', limit = 10 }) => {
+    getAll = async ({ id = '', createdAt = '', limit = 10 }) => (await this.collection.findAll({
+        where: {
+            createdAt: { [Op.gte]: createdAt },
+            [Op.or]: [
+                { createdAt: { [Op.gt]: createdAt } },
+                { id: { [Op.gt]: id }, createdAt: { [Op.eq]: createdAt } }
+            ],
+            deletedAt: null,
+        },
+        order: [['createdAt', 'ASC'], ['id', 'ASC']],
+        limit: limit,
+        raw: true,
+    })).filter((e: any) => e.dst === 'master')
 
-        /** Need lot more work on this **/
-        const items = await this.collection.findAll({
-            where: {
-                // type: 'status', /** Need to add this filter to collect custom data */
-                // dst: 'master',
-                createdAt: { [Op.gte]: createdAt }, /** Just for using index **/
-                [Op.or]: [
-                    { createdAt: { [Op.gt]: createdAt } },
-                    { id: { [Op.gt]: id }, createdAt: { [Op.eq]: createdAt } }
-                ],
-                deletedAt: null,
-            },
-            order: [['createdAt', 'ASC'], ['id', 'ASC']],
-            limit: limit,
-            raw: true,
-        })
-
-        return items.filter((e: any) => e.type === 'status' && e.dst === 'master')
-
-    }
+    getStatus = async ({ id = '', createdAt = '', limit = 10 }) => (await this.collection.findAll({
+        where: {
+            createdAt: { [Op.gte]: createdAt }, /** Just for using index **/
+            [Op.or]: [
+                { createdAt: { [Op.gt]: createdAt } },
+                { id: { [Op.gt]: id }, createdAt: { [Op.eq]: createdAt } }
+            ],
+            deletedAt: null,
+        },
+        order: [['createdAt', 'ASC'], ['id', 'ASC']],
+        limit: limit,
+        raw: true,
+    })).filter((e: any) => e.type === 'status' && e.dst === 'master')
 
 }

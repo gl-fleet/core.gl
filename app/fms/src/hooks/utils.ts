@@ -2,6 +2,9 @@
 
 const { Pane } = require('tweakpane')
 import type { ListApi } from 'tweakpane'
+import { THREE } from 'uweb/three'
+
+export const Paner = Pane
 
 export class ListWithRemove {
     container: any
@@ -361,5 +364,51 @@ export const getUTMZone = (lat: number, lon: number) => {
     if (lat >= -80 && lat <= 84) zoneLetter = letters[Math.floor((lat + 80) / 8)]
     else zoneLetter = 'Z' // Outside UTM limits
     return { zoneNumber, zoneLetter }
+
+}
+
+export const stringToColour = (str: string) => {
+    let hash = 0;
+    str.split('').forEach(char => { hash = char.charCodeAt(0) + ((hash << 5) - hash) })
+    let colour = '#'
+    for (let i = 0; i < 3; i++) {
+        const value = (hash >> (i * 8)) & 0xff
+        colour += value.toString(16).padStart(2, '0')
+    }
+    return colour
+}
+
+export const pointMaterial = (from: string, to: string, size: number = 4) => {
+
+    const canvas = document.createElement('canvas')
+    const texSize = 16
+    canvas.width = texSize
+    canvas.height = texSize
+
+    const ctx: any = canvas.getContext('2d')
+    const half = texSize / 2
+
+    const gradient = ctx.createRadialGradient(half, half, 0, half, half, half)
+    gradient.addColorStop(0, 'rgba(255,255,255,1)')  // bright glow center
+    gradient.addColorStop(0.005, from)                    // body kicks in
+    gradient.addColorStop(0.4, from)                    // body held
+    gradient.addColorStop(1, to)                      // fades to edge
+
+    ctx.fillStyle = gradient
+    ctx.arc(half, half, half, 0, Math.PI * 2)
+    ctx.fill()
+
+    const texture = new THREE.Texture(canvas)
+    texture.needsUpdate = true
+
+    return new THREE.PointsMaterial({
+        sizeAttenuation: false,
+        size,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthTest: true,
+        depthWrite: false,
+        map: texture,
+    })
 
 }
