@@ -104,7 +104,6 @@ const Panes = styled.div`
         }
         .tp-fldv_t {
             line-height: 1;
-            font-size: 10px;
         }
         .tp-rotv_c {
             padding-bottom: 0px !important;

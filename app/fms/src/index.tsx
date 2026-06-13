@@ -26,8 +26,9 @@ const cfg: iArgs = {
 
 const defs = [
 
-    { key: '3D', value: 'yes' },
-    { key: 'Elevation', value: '1500' },
+    { key: 'Last Config', value: `${Date.now()}` },
+    { key: '3D', value: 'no' },
+    { key: 'Elevation', value: '1200' },
     { key: 'mode', value: 'true' },
     { key: 'Base tile', value: 'true' },
     { key: 'Geofences', value: 'true' },

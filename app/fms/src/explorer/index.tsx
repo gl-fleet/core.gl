@@ -1,12 +1,8 @@
+import { Connection } from 'unet'
 import { THREE, ThreeView } from 'uweb/three'
 import { MapView, maptalks } from 'uweb/maptalks'
 import { Point, UTM, colorize } from 'uweb/utils'
 import { KeyValue, Safe, Loop, Delay } from 'utils/web'
-
-import { React, ReactDOM, Button } from 'uweb'
-import { Connection } from 'unet'
-
-import { Paner, stringToColour } from '../hooks/utils'
 
 import { ViewAsPoints } from './points'
 import { ViewAsSurface } from './surface'
@@ -14,8 +10,8 @@ import { ViewAsMesh } from './mesh'
 import { ViewAsShots } from './csv-shots'
 import { ViewAsDigs } from './dxf-digs'
 
+import { Paner } from '../hooks/utils'
 import { Init_CSS3DRenderer } from '../tools/television'
-
 
 class Loader {
 
@@ -91,16 +87,6 @@ class Loader {
 
             if (!anchor) return
 
-            let cornerLocal = bot[0]
-            for (const v of bot) if (v.x + v.y > cornerLocal.x + cornerLocal.y) cornerLocal = v
-            const lift = (unitsPerMeter ?? 1) * 5    // 5 m clearance
-
-            const cornerWorld = new THREE.Vector3(
-                anchor.x + cornerLocal.x,
-                anchor.y + cornerLocal.y,
-                anchor.z + cornerLocal.z + lift,
-            )
-
             const addLine = (pts: THREE.Vector3[]) => {
                 const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), material)
                 line.position.copy(anchor!)
@@ -116,7 +102,21 @@ class Loader {
                 for (const x of joint) addLine(x)
             }
 
-            this.css.addTV(cornerWorld)
+            if (bot && bot.length > 0) {
+
+                let cornerLocal = bot[0]
+                for (const v of bot) if (v.x + v.y > cornerLocal.x + cornerLocal.y) cornerLocal = v
+                const lift = (unitsPerMeter ?? 1) * 5    // 5 m clearance
+
+                const cornerWorld = new THREE.Vector3(
+                    anchor.x + cornerLocal.x,
+                    anchor.y + cornerLocal.y,
+                    anchor.z + cornerLocal.z + lift,
+                )
+
+                this.css.addTV(cornerWorld)
+
+            }
 
         }
 
@@ -139,7 +139,9 @@ class Loader {
 
             if (--pending === 0) {
 
-                cb(`: ${item.queries?.length}qry/${((Date.now() - started) / 1000).toFixed(1)}s`)
+                // cb(`:✅${rows?.features.length}/${duration}s`)
+                console.log(rows)
+                cb(`: ${((Date.now() - started) / 1000).toFixed(1)}s`)
 
                 for (const v in res) {
 
@@ -298,7 +300,7 @@ export class ExploreManager {
         for (const [i, e] of list.entries()) {
 
             const multi = e.queries?.length
-            const _pane = this.pane.addFolder({ title: `${e.name}`, expanded: expand, disabled: false })
+            const _pane = this.pane.addFolder({ title: e.name, expanded: expand, disabled: false })
             const is_not_base = e.name !== 'Base Map'
 
             e.queries?.forEach((qr: iQuery, idx: number) => {

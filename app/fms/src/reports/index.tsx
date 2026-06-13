@@ -23,8 +23,6 @@ export default (cfg: iArgs) => {
         if (action === 'generate_csv') actionsRef.current.downloadCSV()
     }
 
-    console.log(data)
-
     return (
         <Modal
             open={open}

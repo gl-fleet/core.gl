@@ -123,8 +123,6 @@ export class ViewAsShots {
 
         if (this.obj.hasOwnProperty(key)) this.remove(key)
 
-        console.log(actual)
-
         const status: any = {
             key,
             name: key,
@@ -228,7 +226,6 @@ export class ViewAsShots {
         })
 
         this.obj[`report-${key}`] = { name: key, data: { status, shots: plan } }
-        console.log(`report-${key}`)
         this.Maptalks?.threeLayer.addMesh(group)
 
     }
