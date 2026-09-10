@@ -29,7 +29,7 @@ const BK = [{
     port: 2101,
     mountpoint: '5DWORLD',
     username: 'erd',
-    password: '20262026'
+    password: '20262025'
 }, {
     host: '183.177.98.90',
     port: 2102,
