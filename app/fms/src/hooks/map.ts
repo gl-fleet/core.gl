@@ -4,10 +4,11 @@ import { KeyValue } from 'utils/web'
 
 const { useEffect, useState, useRef } = React
 
+const carto_key = `cb1_34mx_1_4ca80bcd1d89e8162f7f6b1f`
 const types = {
-    'light': 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-    'dark': 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-    'voyager': 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+    'light': `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png?key=${carto_key}`,
+    'dark': `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png?key=${carto_key}`,
+    'voyager': `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${carto_key}`,
 }
 
 export const mapHook = ({ containerId, isDarkMode, conf }: {
