@@ -61,7 +61,7 @@ Safe(async () => {
     /** Enabling them in non-prod will make data duplication !!! **/
     const locations = new Locations(cf, mode !== 'development')
     // const coverages = new Coverages(cf, mode !== 'development')
-    const points = new Points(cf, mode === 'development')
+    const points = new Points(cf, mode !== 'development')
     // const activities = new Activities(cf, mode === 'development')
 
     await cf.sequelize.sync({ force: false, alter: true })

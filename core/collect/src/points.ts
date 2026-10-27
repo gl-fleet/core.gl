@@ -111,9 +111,9 @@ export class Points {
     find = async ({ user, query }: any) => {
 
         // { proj: '*', type: 'owner', name: 'Tulgaew', level: 5 }
-        // console.log(` ~ ~ ~ ${user.proj} ~ ~ ~ `)
-        // console.log(user)
-        // console.log(query)
+        console.log(` ~ ~ ~ ${user.proj} ~ ~ ~ `)
+        console.log(user)
+        console.log(query)
 
         const { Type, Prefix, Polygon, Start, End } = query
         const { Elevation: { x: minZ, y: maxZ } } = query
@@ -122,7 +122,7 @@ export class Points {
         if (ring[0] !== ring[ring.length - 1]) ring.push(ring[0])
         const wkt = `POLYGON((${ring.join(', ')}))`
 
-        return await this.collection.findAll({
+        const rows = await this.collection.findAll({
             where: {
                 type: Type,
                 prefix: { [Op.startsWith]: Prefix },
@@ -137,6 +137,10 @@ export class Points {
             order: [['updatedAt', 'DESC']],
             raw: true,
         } as any)
+
+        console.log(rows)
+
+        return rows
 
     }
 
