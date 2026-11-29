@@ -79,8 +79,11 @@ const GlobalStyle = createGlobalStyle`
 
     #main {
         overflow-y: auto;
+        overflow-x: hidden;
         scroll-behavior: smooth;
     }
+
+    html, body { overflow-x: hidden; }
 
     /* Thin scrollbars */
     *::-webkit-scrollbar        { width: 3px; height: 3px; }
@@ -297,7 +300,7 @@ export default (cfg: any) => {
 
         <Section $bg={token.colorFillQuaternary} style={{ padding: '48px 0' }}>
             <Inner>
-                <Row gutter={[24, 24]}>
+                <Row gutter={isMobile ? [16, 16] : [24, 24]}>
                     {STATS.map(s => <Col key={s.label} xs={12} md={6}>
                         <Stat>
                             <strong style={{ color: token.colorPrimary }}>{s.value}</strong>
@@ -311,7 +314,7 @@ export default (cfg: any) => {
         <Section id="products">
             <Inner>
                 <SectionHead tag="Products" title="Our main products" text="Hardware and software designed for the realities of industrial and mining sites." />
-                <Row gutter={[24, 24]}>
+                <Row gutter={isMobile ? [16, 16] : [24, 24]}>
                     {PRODUCTS.map(p => <Col key={p.title} xs={24} lg={8}>
                         <Card hoverable style={{ height: '100%' }}>
                             <Icon $color={token.colorPrimary} $bg={token.colorPrimaryBg}>{p.icon}</Icon>
@@ -329,7 +332,7 @@ export default (cfg: any) => {
         <Section id="partnership" $bg={token.colorFillQuaternary}>
             <Inner>
                 <SectionHead tag="Partnership" title="Partner with us" text="Companies can apply for partnership with custom tiers for our products, custom development and consistent long-term supply." />
-                <Row gutter={[24, 24]}>
+                <Row gutter={isMobile ? [16, 16] : [24, 24]}>
                     {PARTNERSHIP.map(p => <Col key={p.title} xs={24} md={8}>
                         <Card style={{ height: '100%', textAlign: 'center' }}>
                             <Icon $color={token.colorPrimary} $bg={token.colorPrimaryBg}>{p.icon}</Icon>
@@ -356,7 +359,7 @@ export default (cfg: any) => {
 
         <Section id="about" $bg={token.colorFillQuaternary}>
             <Inner>
-                <Row gutter={[48, 48]} align="middle">
+                <Row gutter={isMobile ? [16, 32] : [48, 48]} align="middle">
                     <Col xs={24} lg={10}>
                         <Tag color={token.colorPrimary} style={{ marginBottom: 12 }}>About us</Tag>
                         <Title level={2} style={{ marginTop: 0 }}>Fusing mining expertise with modern software</Title>
@@ -387,7 +390,7 @@ export default (cfg: any) => {
         <Section id="contact">
             <Inner>
                 <SectionHead tag="Contact" title="Let's talk about your operation" text="Ask about a product, apply for partnership, or call us directly." />
-                <Row gutter={[48, 32]}>
+                <Row gutter={isMobile ? [16, 32] : [48, 32]}>
                     <Col xs={24} md={10}>
                         <Space direction="vertical" size="large">
                             <div>
