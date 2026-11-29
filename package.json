@@ -1,6 +1,6 @@
 {
   "name": "org",
-  "version": "0.1.44",
+  "version": "0.1.45",
   "license": "MIT",
   "private": true,
   "scripts": {
@@ -11,7 +11,7 @@
     "run_1": "sleep 1 && nx run-many -t _serve --projects=core_data",
     "run_2": "sleep 1 && nx run-many -t _serve --projects=core_collect",
     "run_3": "sleep 1 && nx run-many -t _serve --projects=core_rtcm,core_third",
-    "run_4": "sleep 1 && nx run-many -t _serve --projects=core_map,core_fms,core_info",
+    "run_4": "sleep 1 && nx run-many -t _serve --projects=core_map,core_fms,core_info,core_page",
     "build": "nx run-many -t build",
     "clear": "nx run-many -t clear",
     "stop": "nx run-many -t _stop",
